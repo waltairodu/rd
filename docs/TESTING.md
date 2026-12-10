@@ -6,12 +6,12 @@ Made by `python3 tests/report.py` (every suite, run once). Re-run it after any c
 |---|---|---|---|
 | 1. Unit tests | 9 | 1617 | 0 |
 | 2. Penetration tests | 10 | 2786 | 0 |
-| 3. Integration tests | 25 | 5855 | 0 |
+| 3. Integration tests | 25 | 5977 | 0 |
 | 4. Security tests | 1 | 579 | 0 |
 | Component tests (older suites) | 18 | 1538 | 0 |
-| 5. Regression (older suites against the saved baseline) | 63 | 12375 | 0 |
+| 5. Regression (older suites against the saved baseline) | 63 | 12497 | 0 |
 
-**Total: 12375 checks passed, 0 failed.**
+**Total: 12497 checks passed, 0 failed.**
 
 ## 1. Unit tests
 
@@ -72,11 +72,11 @@ Whole journeys across RaceOS, the Expo desk, the coach pages, Finance (invoice t
 | `privacy.mjs` | 387 | 0 |
 | `privacy-ui.mjs` | 241 | 0 |
 | `events-lazy.mjs` | 34 | 0 |
-| `diagnose-ui.mjs` | 286 | 0 |
+| `diagnose-ui.mjs` | 320 | 0 |
 | `bundle.mjs` | 315 | 0 |
 | `collections.mjs` | 323 | 0 |
-| `wixcheck.mjs` | 166 | 0 |
-| `wire.mjs` | 417 | 0 |
+| `wixcheck.mjs` | 253 | 0 |
+| `wire.mjs` | 418 | 0 |
 
 ## 4. Security tests
 
@@ -128,7 +128,7 @@ Every suite that existed before a change must still pass at least as many checks
 | `comms.mjs` | 533 | 533 |
 | `dash-ui.mjs` | 15 | 15 |
 | `dash.mjs` | 38 | 38 |
-| `diagnose-ui.mjs` | 286 | 286 |
+| `diagnose-ui.mjs` | 320 | 320 |
 | `director-ui.mjs` | 73 | 73 |
 | `director.mjs` | 212 | 212 |
 | `events-lazy.mjs` | 34 | 34 |
@@ -178,14 +178,14 @@ Every suite that existed before a change must still pass at least as many checks
 | `unit-waiver.mjs` | 128 | 128 |
 | `waivers-ui.mjs` | 309 | 309 |
 | `waivers.mjs` | 433 | 433 |
-| `wire.mjs` | 417 | 417 |
-| `wixcheck.mjs` | 166 | 166 |
+| `wire.mjs` | 418 | 418 |
+| `wixcheck.mjs` | 253 | 253 |
 
 ## Do the tests really catch mistakes? (mutation spot-checks)
 
 One protection is removed on purpose in a scratch copy; the named suites must fail. KILLED is good, SURVIVED would mean a hole in the tests.
 
-**696 protections removed, 696 caught, 0 not caught.** The first 214 were last run in full for Package 5a; the 103 on Waivers and on the Waiver choice in Messages were run for Package 5b; the 88 on Reports were run for Package 5c; the 105 on Privacy were run for Package 6 (the first run left 9 not caught, so the tests were extended and all 105 are now caught, and three older ones whose lines Package 6 moved were repaired and run again). All 510 were then run together once more on the finished code for the final pack (16 November 2026): 510 caught, none missed. Package 6b (19 November 2026) added 85 more (the wrapper every backend method goes through, the lazy Wix Events load, the on-screen diagnosis of a missing file, the setup guide and its build-report step) and ran those and 208 older ones again: all caught. Package 6c (21 November 2026) added 43 more (the build of one self-contained file per web module, the list of database collections, the new wording of the on-screen diagnosis, the check of a stored password against a fixed answer) and retired 10 that belonged to the old two-file layout; those 43 and 89 older ones that touch the files or tests that changed were run on the finished code: all 132 caught, none missed. Package 6d (22 November 2026) added 8 more (the check Wix runs on every code file when you publish, and the line it rejected) and ran those and the 7 older ones that touch the login code again: all 15 caught, none missed. Package 6e (23 November 2026) added 60 more (a failure answered as a value instead of thrown, the page codes and the sign-in screen that read it, Wix's own error text explained, the Show password box, the guides) and ran those and 56 older ones again (the 16 that sit on lines this package changed, and 40 more picked at random from the older ones in the changed files). The first run of the new ones left 4 not caught (the "server_error" answer of the Privacy and Reports files), so a test was added; all 116 are now caught, none missed. The other 580 older ones were not run again for 6e (all caught when last run); to repeat them: `python3 tests/mutants.py --jobs 2`, about 70 minutes.
+**718 protections removed, 718 caught, 0 not caught.** The first 214 were last run in full for Package 5a; the 103 on Waivers and on the Waiver choice in Messages were run for Package 5b; the 88 on Reports were run for Package 5c; the 105 on Privacy were run for Package 6 (the first run left 9 not caught, so the tests were extended and all 105 are now caught, and three older ones whose lines Package 6 moved were repaired and run again). All 510 were then run together once more on the finished code for the final pack (16 November 2026): 510 caught, none missed. Package 6b (19 November 2026) added 85 more (the wrapper every backend method goes through, the lazy Wix Events load, the on-screen diagnosis of a missing file, the setup guide and its build-report step) and ran those and 208 older ones again: all caught. Package 6c (21 November 2026) added 43 more (the build of one self-contained file per web module, the list of database collections, the new wording of the on-screen diagnosis, the check of a stored password against a fixed answer) and retired 10 that belonged to the old two-file layout; those 43 and 89 older ones that touch the files or tests that changed were run on the finished code: all 132 caught, none missed. Package 6d (22 November 2026) added 8 more (the check Wix runs on every code file when you publish, and the line it rejected) and ran those and the 7 older ones that touch the login code again: all 15 caught, none missed. Package 6e (23 November 2026) added 60 more (a failure answered as a value instead of thrown, the page codes and the sign-in screen that read it, Wix's own error text explained, the Show password box, the guides) and ran those and 56 older ones again (the 16 that sit on lines this package changed, and 40 more picked at random from the older ones in the changed files). The first run of the new ones left 4 not caught (the "server_error" answer of the Privacy and Reports files), so a test was added; all 116 are now caught, none missed. Package 6f (2 December 2026) added 25 more (the check Wix runs on every code file, now run six ways and on a backend with no platform name and no comment for it to read two ways; the pack named on the sign-in screen and in the red sentence; the steps of the upgrade guide) and ran those and 107 older ones again (every older one on the login code, the Director page code, the upgrade guide and the setup guide, and a pick of 19 on the sign-in screen). The first run of the older ones left 3 not caught (checks of the guide's wording that had become too loose when Package 6e added sentences with the same words elsewhere) and 2 whose line no longer matched; the checks were tied to the place that makes each claim, and all 132 are now caught, none missed. The other 586 older ones were not run again for 6f (all caught when last run); to repeat them: `python3 tests/mutants.py --jobs 2`, about 70 minutes.
 
 | Protection removed | Result | Caught by |
 |---|---|---|
@@ -737,7 +737,7 @@ One protection is removed on purpose in a scratch copy; the named suites must fa
 | diag-coach-relay-ignores-unlisted | KILLED | diagnose-ui.mjs: V3 coach: a method the page code does not list is answered "page_code_old |
 | diag-coach-relay-no-backend-check | KILLED | diagnose-ui.mjs: V2 coach: a listed method the backend does not have is answered "backend_ |
 | diag-runner-embed-shows-details | KILLED | diagnose-ui.mjs: V9 runner: details after the bar are never shown |
-| diag-guide-wrong-logs-path | KILLED | diagnose-ui.mjs: G6 the guide says where Wix shows server errors |
+| diag-guide-wrong-logs-path | KILLED | diagnose-ui.mjs: G6 the row for "Something went wrong (server_error)" says where Wix shows |
 | diag-guide-drops-end-marker | KILLED | diagnose-ui.mjs: G5 the guide tells you to look for the end marker with Ctrl+End |
 | diag-guide-allows-duplicating-rd | KILLED | diagnose-ui.mjs: G7 the guide says not to duplicate /rd for the volunteer page, and the el |
 | diag-guide-wrong-element-id | KILLED | diagnose-ui.mjs: G7 the guide says not to duplicate /rd for the volunteer page, and the el |
@@ -746,8 +746,8 @@ One protection is removed on purpose in a scratch copy; the named suites must fa
 | diag-guide-drops-events-note | KILLED | diagnose-ui.mjs: G12 the guide says the Wix Events connection is opened only on the Regist |
 | diag-marker-missing-racedir | KILLED | diagnose-ui.mjs |
 | diag-marker-missing-ai-core | KILLED | diagnose-ui.mjs |
-| diag-all-empty-not-one-line | KILLED | diagnose-ui.mjs: P6 with every module empty the sentence is one line of advice |
-| diag-all-empty-count-wrong | KILLED | diagnose-ui.mjs: P6 with every module empty the sentence is one line of advice |
+| diag-all-empty-not-one-line | KILLED | diagnose-ui.mjs: P6 with every module empty the sentence is one line of advice, then what  |
+| diag-all-empty-count-wrong | KILLED | diagnose-ui.mjs: P6 with every module empty the sentence is one line of advice, then what  |
 | diag-empty-advice-names-first-module | KILLED | diagnose-ui.mjs: P2 an empty privacy.web.js is named, with the advice to paste it again |
 | diag-empty-method-count-wrong | KILLED | diagnose-ui.mjs: P2 an empty privacy.web.js is named, with the advice to paste it again |
 | diag-module-list-drops-privacy | KILLED | diagnose-ui.mjs: P0 the check knows the ten web modules the page imports |
@@ -758,7 +758,7 @@ One protection is removed on purpose in a scratch copy; the named suites must fa
 | diag-guide-keeps-old-helpers | KILLED | diagnose-ui.mjs: G4 the guide says to delete the eleven old helper files |
 | diag-guide-quickstart-keeps-helpers | KILLED | diagnose-ui.mjs: G4 the guide says to delete the eleven old helper files |
 | diag-guide-drops-fallback-row | KILLED | diagnose-ui.mjs: G10 the guide explains the bracket sentence "every backend module answers |
-| diag-guide-drops-all-empty-row | KILLED | diagnose-ui.mjs: G10 the guide explains the bracket sentence "none of the 10 backend files |
+| diag-guide-drops-all-empty-row | KILLED | diagnose-ui.mjs: P21 the setup guide quotes the all-empty sentence with what the page sees |
 | diag-guide-empty-row-misquoted | KILLED | diagnose-ui.mjs: G10 the guide explains the bracket sentence "racedir.web.js has none of i |
 | diag-quickstart-preview-address | KILLED | diagnose-ui.mjs: Q5 the quick start says to open the published address, not the Editor's P |
 | diag-quickstart-keeps-first-password | KILLED | diagnose-ui.mjs: Q6 the quick start says to sign in as master, to change that password at  |
@@ -784,7 +784,7 @@ One protection is removed on purpose in a scratch copy; the named suites must fa
 | col-source-lock-weakened | KILLED | collections.mjs: C2 ExpoStaff in racedir.web.js: read, insert, update and remove are all A |
 | col-source-field-not-text | KILLED | collections.mjs: C2 ExpoStaff in racedir.web.js: every column is plain Text, named by its  |
 | col-doc-out-of-date | KILLED | collections.mjs: C5 docs/COLLECTIONS.md is exactly what "node tools/collections.mjs --doc" |
-| auth-password-length-uncapped | KILLED | unit-auth.mjs |
+| auth-password-length-uncapped | KILLED | unit-auth.mjs:   at once, without hashing it (took 237506 ms) |
 | auth-plain-password-compared-loosely | KILLED | unit-auth.mjs:   and it is case sensitive |
 | auth-hash-without-salt | KILLED | unit-auth.mjs: the same password hashes differently each time (random salt) |
 | auth-any-h1-text-is-a-hash | KILLED | unit-auth.mjs: something that merely starts with h1$ but is not a hash is plain text |
@@ -813,16 +813,16 @@ One protection is removed on purpose in a scratch copy; the named suites must fa
 | diag-guide-firsttime-forgets-popup | KILLED | diagnose-ui.mjs: G14 the first-time steps tell you about the pop-up when you publish |
 | diag-guide-fallback-line-misquoted | KILLED | diagnose-ui.mjs: G14 the line the guide says to replace is in racedir.web.js, once, word f |
 | diag-guide-fallback-wrong-module | KILLED | diagnose-ui.mjs: G14 the guide gives the two replacement lines (indented under item 6 in t |
-| diag-upgrade-forgets-popup | KILLED | diagnose-ui.mjs: G14 the upgrade page tells you about the pop-up and the report |
+| diag-upgrade-forgets-popup | KILLED | diagnose-ui.mjs: G14 the upgrade page for Package 6c tells you about the pop-up and the re |
 | diag-embed-backend-sentence-no-buildlog | KILLED | diagnose-ui.mjs: E1 the login screen says the sentence for backend_old and the file to loo |
 | diag-guide-quote-lacks-buildlog | KILLED | diagnose-ui.mjs: G9 the guide quotes the two sentences of the Director screen word for wor |
 | diag-embed-backend-sentence-points-elsewhere | KILLED | diagnose-ui.mjs: E1 the login screen says the sentence for backend_old and the file to loo |
 | wix-lint-globalthis-returns | KILLED | wixcheck.mjs: X1 comms.web.js has no error under "es6 + browser"   [got ["no-undef 'global |
-| wix-lint-directive-removed | KILLED | wixcheck.mjs: X1 comms.web.js has no error under "strict"   [got ["no-undef 'crypto' is no |
+| wix-lint-crypto-directive-returns | KILLED | wixcheck.mjs: X1 comms.web.js has no error under "es6 + browser"   [got ["no-redeclare 'cr |
 | wix-lint-window-used | KILLED | wixcheck.mjs: X1 comms.web.js has no error under "es6 + node"   [got ["no-undef 'window' i |
 | wix-lint-const-reassigned | KILLED | wixcheck.mjs: X1 comms.web.js has no error under "es6 + browser"   [got ["no-const-assign  |
 | wix-lint-newer-builtin-used | KILLED | wixcheck.mjs: X1 comms.web.js has no error under "es6 + browser"   [got ["no-undef 'BigInt |
-| wix-lint-crypto-hidden-by-local | KILLED | wixcheck.mjs: X3 comms.web.js: crypto is the only other name, and only the comment declare |
+| wix-lint-crypto-without-directive | KILLED | wixcheck.mjs: X1 comms.web.js has no error under "strict"   [got ["no-undef 'crypto' is no |
 | wix-lint-undeclared-name-in-page | KILLED | wixcheck.mjs: X1 wix/director/director-page-code.js has no error under "es6 + browser"   [ |
 | wix-page-imports-missing-module | KILLED | wixcheck.mjs: X4 wix/director/volunteer-page-code.js imports backend/racedir2.web, which i |
 | wire-racedir-wrapper-never-answers | KILLED | wire.mjs |
@@ -883,8 +883,30 @@ One protection is removed on purpose in a scratch copy; the named suites must fa
 | wire-embed-password-capitalised | KILLED | wire.mjs: W4 #lgPass is not capitalised or corrected by a phone keyboard |
 | wire-embed-username-capitalised | KILLED | wire.mjs: W4 #lgUser is not capitalised or corrected by a phone keyboard |
 | wire-upgrade-section-missing | KILLED | wire.mjs: W5 docs/UPGRADE.md says "# Package 6e (the sign-in message)" |
-| wire-upgrade-setup-key-note-missing | KILLED | wire.mjs: W5 docs/UPGRADE.md says "put it back after pasting" |
+| wire-upgrade-setup-key-note-missing | KILLED | wire.mjs: W5 docs/UPGRADE.md says "near the top of `racedir.web.js` or `training.web.js`,  |
 | wire-setup-row-drops-history | KILLED | wire.mjs: W5 docs/SETUP.md says "Before Package 6e the same text also appeared for an ordi |
+| wix-lint-directive-comment-added | KILLED | wixcheck.mjs: X1 comms.web.js has no error under "es6 + browser"   [got ["no-redeclare 'co |
+| wix-lint-eslint-disable-added | KILLED | wixcheck.mjs: X3 comms.web.js uses no name outside ES2015 except console   [got [], wanted |
+| wix-lint-var-redeclared | KILLED | wixcheck.mjs: X1 comms.web.js has no error under "es6 + browser"   [got ["no-redeclare 'co |
+| wix-lint-duplicate-key-in-answer | KILLED | wixcheck.mjs: X5 comms.web.js is clean under eslint:recommended, but for the three style r |
+| wix-lint-directive-in-page-code | KILLED | wixcheck.mjs: X1 wix/director/director-page-code.js has no error under "es6 + browser"   [ |
+| diag-6f-seen-dropped | KILLED | diagnose-ui.mjs: P6 with every module empty the sentence is one line of advice, then what  |
+| diag-6f-seen-counts-wrong-module | KILLED | diagnose-ui.mjs: P19 names that are not functions: the page sees 2 names and rd.login is a |
+| diag-6f-seen-names-wrong-method | KILLED | diagnose-ui.mjs: P19 other kinds of value are told apart too (3 names, rd.login is a strin |
+| diag-6f-page-pack-differs | KILLED | diagnose-ui.mjs: P20 the sign-in screen (director-embed.html) and the page code name the s |
+| diag-6f-embed-pack-differs | KILLED | diagnose-ui.mjs: P20 the sign-in screen (director-embed.html) and the page code name the s |
+| diag-6f-pasted-embed-pack-differs | KILLED | diagnose-ui.mjs: P20 rd-embed.html, the file that is pasted, names it too |
+| diag-6f-sign-in-pack-line-dropped | KILLED | diagnose-ui.mjs: E8 the sign-in screen shows the pack it belongs to, the one the page code |
+| diag-6f-pack-ships-unbuilt-rd-embed | KILLED | diagnose-ui.mjs: P21 the pack builder puts those two page pieces under 2-pages/rd |
+| diag-6f-upgrade-section-missing | KILLED | diagnose-ui.mjs: P20 UPGRADE.md has a section for Package 6f |
+| diag-6f-upgrade-step-a-wrong-file | KILLED | diagnose-ui.mjs: P21 step A names 1-backend/racedir.web.js |
+| diag-6f-upgrade-step-a-no-card-check | KILLED | diagnose-ui.mjs: P21 step A says the sign-in card must then read "RaceOS pack 6f" |
+| diag-6f-upgrade-step-a-no-proceed | KILLED | diagnose-ui.mjs: P21 step A says to proceed with that one publish and then read build.log |
+| diag-6f-upgrade-step-b-file-missing | KILLED | diagnose-ui.mjs: P21 step B lists the backend file privacy |
+| diag-6f-upgrade-step-c-no-buildlog | KILLED | diagnose-ui.mjs: P21 step C asks for the screenshot of the sentence and of build.log |
+| diag-6f-setup-row-no-page-facts | KILLED | diagnose-ui.mjs: P21 the setup guide quotes the all-empty sentence with what the page sees |
+| diag-6f-upgrade-step-a-no-key-note | KILLED | diagnose-ui.mjs: P21 step A tells you to put your own setup key back after pasting (pastin |
+| diag-6f-setup-check6-contradicts-step-a | KILLED | diagnose-ui.mjs: P21 check 6 of the guide admits the one publish where "Proceed with publi |
 
 ## How to run
 

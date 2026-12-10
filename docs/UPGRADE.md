@@ -1,3 +1,27 @@
+# Package 6f (the sign-in that Wix left out): what to change on a site that runs Package 6e
+
+Date: 2026-12-02. Use this when /rd says "The backend file is out of date ... (none of the 10 backend files answers ...)": the page cannot see any backend file, so it never gets as far as asking about your password. **The 11 backend files, the /rd page code and the /rd screen (`rd-embed.html`) change.** The other four page codes, the other four HTML embeds and the database stay as they are.
+
+**What is most likely wrong.** When you click **Publish**, Wix checks every code file, and a file that fails the check can end up left out of the build: then every method in it looks missing. Package 6d answered Wix's complaint about the name `globalThis` with a comment inside each backend file that declares the name `crypto`. That comment is the one thing the check can read in two ways: a stricter reading reports it as a redeclared name (`no-redeclare`: `crypto` is a name the check already has), and a reading that ignores comments reports `crypto` as undeclared. Either way all 11 files would get an error at once, and on your screen that looks exactly like this: none of them answers. (Tested here with real ESLint: the 6e files report 11 errors under the stricter reading, the 6f files none under any of six readings.) Whether Wix really reads its check that way cannot be seen from outside your site; the build report (`build.log`) shows it.
+
+**What changed**
+- The 11 backend files no longer ask the platform for any name, and carry no comment for the check. Random values (session tokens, password salts, generated passwords) now come from `Math.random`, mixed by SHA-256 with the clock and a counter: exactly what Package 6d fell back to when the platform offered nothing better. The one place to change is `rnd32()` in `rd-auth.js`.
+- The red sentence now ends with what the page itself sees, for example `(page code 6f; the page sees 0 names in racedir.web.js; rd.login is undefined)`, and the sign-in card shows `RaceOS pack 6f` at its bottom. One screenshot now says which pasted piece is older than the others.
+- The tests run Wix's check six ways (the two rules Wix names plus `no-redeclare`; four settings, two of them with comments ignored) and the wider `eslint:recommended` set.
+
+**A. To be able to sign in: three pastes**
+1. **Backend list, `racedir.web.js`**: click the file, Ctrl+A, Delete, paste `1-backend/racedir.web.js`. The last line must read `// END racedir.web.js`. If you had put your own secret into the line `const SETUP_KEY = '...'` near the top, put it back after pasting.
+2. **The /rd page code**: on the /rd page open the code panel, Ctrl+A, paste `2-pages/rd/page-code.js`.
+3. **The /rd screen**: click the HTML element (ID `dirFrame`), Enter Code, paste the whole of `2-pages/rd/rd-embed.html` in place of the old one.
+4. **Save, then Publish.** A pop-up may list errors for the backend files you have not replaced yet. For this one publish choose **Proceed with publishing**; then open Developer Tools, Latest build, `build.log`: `racedir.web.js` must not be in it.
+5. **Sign in** at `https://www.vtra.run/rd` (the published address, not Preview) as `master`. Tick **Show password** to see what you type. The bottom of the sign-in card must read `RaceOS pack 6f`.
+
+**B. Then the tabs: the other ten backend files**, each pasted whole as in step 1 (`exposoft`, `training`, `finance`, `results`, `print`, `comms`, `waivers`, `reports`, `privacy`, `runner`). Save, Publish. This time the pop-up must not name any of the 11 files.
+
+**C. If /rd still shows the red sentence after step A:** take one screenshot of the whole sentence (it now ends in brackets) and one of `build.log`, and send both. The brackets say whether the page sees no names at all (the file is missing or was left out) or names that are not callable.
+
+---
+
 # Package 6e (the sign-in message): what to change on a site that runs Package 6d
 
 Date: 2026-11-23. Use this when /rd says "Unable to handle the request" even for a password that you know is wrong, or when you simply want the pages to say what really happened. **The 11 backend files, the 5 page codes and the /rd screen (`rd-embed.html`) change.** The other four HTML embeds and the database stay as they are.

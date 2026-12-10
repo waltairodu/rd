@@ -1,4 +1,5 @@
-# Regression baseline: the number of checks each suite passed at the last release (2026-11-22, Package 6d: the Wix publish check; 6c was one self-contained file per web module).
+# Regression baseline: the number of checks each suite passed at the last release (2026-12-02, Package 6f: the backend asks the platform for no name and carries no comment for Wix's check, and the red sentence and the sign-in card name the pack; 6e answered failures instead of throwing them).
+# wixcheck.mjs went from 166 to 253 and diagnose-ui.mjs from 286 to 320 and wire.mjs from 417 to 418: checks were added (the check run six ways, the wider rule set, the pack stamp, the steps of the upgrade guide); the ones that wanted the crypto comment were replaced by their opposite on purpose.
 # diagnose-ui.mjs went from 304 to 286 on purpose: the check of the 22 files (helper lists, culprit counting) was replaced by the check of the 11 web modules.
 # tests/all.sh fails if any suite now passes fewer checks than listed here, or if any check fails.
 # Update a number only when checks were removed on purpose.
@@ -60,8 +61,8 @@ pentest-privacy.mjs 529
 privacy.mjs 387
 privacy-ui.mjs 241
 events-lazy.mjs 34
-diagnose-ui.mjs 286
+diagnose-ui.mjs 320
 bundle.mjs 315
 collections.mjs 323
-wixcheck.mjs 166
-wire.mjs 417
+wixcheck.mjs 253
+wire.mjs 418

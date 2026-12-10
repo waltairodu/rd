@@ -417,6 +417,7 @@ for (const [f, what] of [
   ['docs/SETUP.md', 'Before Package 6e the same text also appeared for an ordinary wrong password'],
   ['docs/UPGRADE.md', '# Package 6e (the sign-in message)'],
   ['docs/UPGRADE.md', 'put it back after pasting'],
+  ['docs/UPGRADE.md', 'near the top of `racedir.web.js` or `training.web.js`, put it back after pasting'],
 ]) ok(read(f).includes(what), 'W5 ' + f + ' says "' + what + '"');
 
 done();

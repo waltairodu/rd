@@ -112,22 +112,13 @@ export function same(a, b) {
   return d === 0;
 }
 
-// 32 random bits. Uses the platform's secure generator when there is one; otherwise Math.random, which is why
-// every secret below (token, salt) is passed through SHA-256 together with the clock and a counter before it is used.
-// The generator is named `crypto` and not `globalThis.crypto`: Wix's publish check (no-undef) rejects `globalThis`, and a file
-// it rejects is left out of the build. The comment below tells that check that `crypto` is a name the platform provides.
+// 32 random bits from Math.random, which is why every secret below (token, salt) is passed through SHA-256 together with the clock
+// and a counter before it is used. This asks the platform for no name at all, on purpose. Wix's publish check rejects a name that is
+// used and not declared (no-undef: Package 6c used `globalThis` and Wix refused all 11 files), and Package 6d then declared `crypto`
+// with a comment, which a stricter run of the same check reports as a redeclared name (no-redeclare). A file the check rejects can
+// end up left out of the build, and then every method in it looks missing. So: only the names of JavaScript itself are used here,
+// no comment tells the check anything, and tests/wixcheck.mjs runs the check with the comments ignored too.
 function rnd32() {
-  try {
-    /* global crypto */
-    const c = typeof crypto !== 'undefined' ? crypto : null;
-    if (c && typeof c.getRandomValues === 'function') {
-      const a = new Uint32Array(1);
-      c.getRandomValues(a);
-      return a[0] >>> 0;
-    }
-  } catch (e) {
-    // fall through to Math.random
-  }
   return Math.floor(Math.random() * 0x100000000) >>> 0;
 }
 let counter = 0;

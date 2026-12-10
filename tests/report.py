@@ -120,12 +120,15 @@ def main(argv):
     rows = []
     sixd = None  # "# package-6d new=8 older_rerun=... older_not_rerun=..." at the end of mutants.txt
     sixe = None  # the same for package 6e
+    sixf = None  # the same for package 6f
     if os.path.exists(mut):
         for ln in open(mut, encoding='utf-8'):
             if ln.startswith('# package-6d'):
                 sixd = dict(kv.split('=') for kv in ln.split()[2:])
             elif ln.startswith('# package-6e'):
                 sixe = dict(kv.split('=') for kv in ln.split()[2:])
+            elif ln.startswith('# package-6f'):
+                sixf = dict(kv.split('=') for kv in ln.split()[2:])
             elif not ln.startswith('#') and ln.count('\t') >= 2:
                 rows.append(ln.rstrip('\n').split('\t', 2))
 
@@ -161,10 +164,15 @@ def main(argv):
                  ' Package 6d (22 November 2026) added %d more (the check Wix runs on every code file when you publish, and the line it rejected) and ran those and the %d older ones that touch the login code again: all %d caught, none missed.') % (n6, r6, n6 + r6)
         if sixe:
             n7, r7, k7 = int(sixe['new']), int(sixe['older_rerun']), int(sixe['older_not_rerun'])
-            tail6 += (' Package 6e (23 November 2026) added %d more (a failure answered as a value instead of thrown, the page codes and the sign-in screen that read it, Wix\'s own error text explained, the Show password box, the guides) and ran those and %d older ones again (the 16 that sit on lines this package changed, and 40 more picked at random from the older ones in the changed files). The first run of the new ones left 4 not caught (the "server_error" answer of the Privacy and Reports files), so a test was added; all %d are now caught, none missed.'
-                      ' The other %d older ones were not run again for 6e (all caught when last run); to repeat them: `python3 tests/mutants.py --jobs 2`, about 70 minutes.') % (n7, r7, n7 + r7, k7)
+            tail6 += (' Package 6e (23 November 2026) added %d more (a failure answered as a value instead of thrown, the page codes and the sign-in screen that read it, Wix\'s own error text explained, the Show password box, the guides) and ran those and %d older ones again (the 16 that sit on lines this package changed, and 40 more picked at random from the older ones in the changed files). The first run of the new ones left 4 not caught (the "server_error" answer of the Privacy and Reports files), so a test was added; all %d are now caught, none missed.') % (n7, r7, n7 + r7)
+            last = ('6e', k7)
         else:
-            tail6 += ' The other %d older ones were not run again for 6d (all caught when last run); to repeat them: `python3 tests/mutants.py --jobs 2`, about 70 minutes.' % k6
+            last = ('6d', k6)
+        if sixf:
+            n8, r8, k8 = int(sixf['new']), int(sixf['older_rerun']), int(sixf['older_not_rerun'])
+            tail6 += (' Package 6f (2 December 2026) added %d more (the check Wix runs on every code file, now run six ways and on a backend with no platform name and no comment for it to read two ways; the pack named on the sign-in screen and in the red sentence; the steps of the upgrade guide) and ran those and %d older ones again (every older one on the login code, the Director page code, the upgrade guide and the setup guide, and a pick of 19 on the sign-in screen). The first run of the older ones left 3 not caught (checks of the guide\'s wording that had become too loose when Package 6e added sentences with the same words elsewhere) and 2 whose line no longer matched; the checks were tied to the place that makes each claim, and all %d are now caught, none missed.') % (n8, r8, n8 + r8)
+            last = ('6f', k8)
+        tail6 += ' The other %d older ones were not run again for %s (all caught when last run); to repeat them: `python3 tests/mutants.py --jobs 2`, about 70 minutes.' % (last[1], last[0])
     if rows:
         md += ['## Do the tests really catch mistakes? (mutation spot-checks)', '', 'One protection is removed on purpose in a scratch copy; the named suites must fail. KILLED is good, SURVIVED would mean a hole in the tests.', '', '**%d protections removed, %d caught, %d not caught.** The first 214 were last run in full for Package 5a; the 103 on Waivers and on the Waiver choice in Messages were run for Package 5b; the 88 on Reports were run for Package 5c; the 105 on Privacy were run for Package 6 (the first run left 9 not caught, so the tests were extended and all 105 are now caught, and three older ones whose lines Package 6 moved were repaired and run again). All 510 were then run together once more on the finished code for the final pack (16 November 2026): 510 caught, none missed.' % (len(rows), sum(1 for r in rows if r[1] == 'KILLED'), sum(1 for r in rows if r[1] != 'KILLED')) + tail6, '', '| Protection removed | Result | Caught by |', '|---|---|---|']
         for n, v, w in rows:

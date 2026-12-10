@@ -21,6 +21,10 @@ function pickFrame(byId) {
   return { onMessage() {}, postMessage() {} };
 }
 
+// The pack this page code belongs to. The red sentence below names it, and the sign-in screen (rd-embed.html) shows the same pack,
+// so one screenshot tells which of the pasted pieces is older than the others.
+const PACK = '6f';
+
 // Asks the backend to ANSWER a failure instead of throwing it (the second argument of every call; failure() and WIRE in rd-auth.js).
 const WIRE = 2;
 // A backend method asked this way does not throw to the page (Wix would replace the message of a thrown error with its own text on the live site):
@@ -100,6 +104,24 @@ function shortName(x) {
   }
 }
 
+// What this page code itself sees, for the sentence that says no backend file answers: its own pack, how many names the first module
+// shows it, and what the first method of the first module is (undefined when the module is empty, function when it is there).
+function seen() {
+  let n = '?';
+  let t = '?';
+  try {
+    n = String(Object.keys(rd).length);
+  } catch (e) {
+    n = '?';
+  }
+  try {
+    t = typeof rd.login;
+  } catch (e) {
+    t = '?';
+  }
+  return ' (page code ' + PACK + '; the page sees ' + n + ' names in racedir.web.js; rd.login is ' + t + ')';
+}
+
 function backendCheck() {
   const rows = modules().map((m) => {
     const missing = m[2].filter((name) => !(m[1] && typeof m[1][name] === 'function'));
@@ -110,7 +132,7 @@ function backendCheck() {
   // What to do comes first, then the facts it rests on (a few of them), so a long list can never cut the advice off.
   const parts = [];
   if (empty.length === rows.length) {
-    parts.push('none of the ' + rows.length + ' backend files answers: check that the Backend list has the 11 files of this pack with exactly these names, paste each one whole, then save and publish');
+    parts.push('none of the ' + rows.length + ' backend files answers: check that the Backend list has the 11 files of this pack with exactly these names, paste each one whole, then save and publish' + seen());
   } else {
     empty.slice(0, 3).forEach((r) => parts.push(r.file + ' has none of its ' + r.want + ' methods: paste ' + r.file + ' again, then save and publish'));
     if (empty.length > 3) parts.push(empty.length - 3 + (empty.length === 4 ? ' more module has none of its methods' : ' more modules have none of their methods'));

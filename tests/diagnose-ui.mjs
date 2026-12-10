@@ -73,6 +73,11 @@ const FIRST = listOf('ALLOWED')[0];
 const none = (f) => f + ' has none of its ' + N[f] + ' methods: paste ' + f + ' again, then save and publish';
 const ALLGONE = 'none of the ' + rows.length + ' backend files answers: check that the Backend list has the 11 files of this pack with exactly these names, paste each one whole, then save and publish';
 const ALLFILES = rows.map((r) => r.file);
+// The pack this page code belongs to, and the facts the all-empty sentence ends with: what the page code itself sees (6f)
+const PACK = (PC.match(/^const PACK = '([^']+)';$/m) || [])[1];
+ok(/^[0-9]+[a-z]?$/.test(PACK || ''), 'P0 the page code names its pack (' + PACK + ')');
+const dirHtml0 = read('wix/director/director-embed.html');
+const seenOf = (n, t) => ' (page code ' + PACK + '; the page sees ' + n + ' names in racedir.web.js; rd.login is ' + t + ')';
 
 { // P1: nothing wrong, nothing said
   const d = director(site());
@@ -103,8 +108,8 @@ const ALLFILES = rows.map((r) => r.file);
 }
 { // P6: every module empty (nothing pasted yet, or Wix built none of them): one line of advice, not ten sentences
   const d = director(site({ empty: ALLFILES }));
-  eq((await d.call(FIRST)).error, 'backend_old|' + ALLGONE, 'P6 with every module empty the sentence is one line of advice');
-  eq((await d.call('assignCoach', { mod: 'train' })).error, 'backend_old|' + ALLGONE, 'P6 and the same for a method of another module');
+  eq((await d.call(FIRST)).error, 'backend_old|' + ALLGONE + seenOf(0, 'undefined'), 'P6 with every module empty the sentence is one line of advice, then what the page sees');
+  eq((await d.call('assignCoach', { mod: 'train' })).error, 'backend_old|' + ALLGONE + seenOf(0, 'undefined'), 'P6 and the same for a method of another module');
 }
 { // P7: a lone empty training.web.js
   const d = director(site({ empty: ['training.web.js'] }));
@@ -189,7 +194,46 @@ const ALLFILES = rows.map((r) => r.file);
   const w = {};
   const d2 = director(w);
   const r2 = await d2.call(FIRST);
-  ok(r2.ok === false && r2.error === 'backend_old|' + ALLGONE, 'P17 with no module found at all the sentence is the all-empty advice: ' + r2.error);
+  ok(r2.ok === false && r2.error === 'backend_old|' + ALLGONE + seenOf(0, 'undefined'), 'P17 with no module found at all the sentence is the all-empty advice: ' + r2.error);
+  ok(r2.error.length <= 'backend_old|'.length + 420, 'P17 and with the pack and what the page sees it still fits in 420 characters (' + r2.error.length + ')');
+}
+{ // P19: the all-empty sentence says what the page itself sees, so one screenshot shows whether the file is missing or there and unusable
+  const w = site({ empty: ALLFILES });
+  w.rd = { login: {}, health: {} };
+  eq((await director(w).call(FIRST)).error, 'backend_old|' + ALLGONE + seenOf(2, 'object'), 'P19 names that are not functions: the page sees 2 names and rd.login is an object');
+  const w2 = site({ empty: ALLFILES });
+  w2.rd = { login: 'x', health: 1, whoami: null };
+  eq((await director(w2).call(FIRST)).error, 'backend_old|' + ALLGONE + seenOf(3, 'string'), 'P19 other kinds of value are told apart too (3 names, rd.login is a string)');
+}
+{ // P20: the pack of the page code is the pack of the screen and of the guide
+  const embedPack = (dirHtml0.match(/var PACK='([^']+)'/) || [])[1];
+  eq(embedPack, PACK, 'P20 the sign-in screen (director-embed.html) and the page code name the same pack');
+  eq((read('wix/director/rd-embed.html').match(/var PACK='([^']+)'/) || [])[1], PACK, 'P20 rd-embed.html, the file that is pasted, names it too');
+  ok(new RegExp('^# Package ' + PACK + ' ', 'm').test(read('docs/UPGRADE.md')), 'P20 UPGRADE.md has a section for Package ' + PACK);
+}
+{ // P21: the guide's section for this pack says which three pieces to paste first, what the sign-in card must then read, and which ten files follow
+  const up = read('docs/UPGRADE.md');
+  const a = up.indexOf('# Package ' + PACK + ' ');
+  const b = up.indexOf('# Package 6e ');
+  const sec = a >= 0 && b > a ? up.slice(a, b) : '';
+  ok(sec.length > 1500, 'P21 the section for Package ' + PACK + ' is in UPGRADE.md, above the one for 6e (' + sec.length + ' characters)');
+  const iA = sec.indexOf('**A.');
+  const iB = sec.indexOf('**B.');
+  const iC = sec.indexOf('**C.');
+  ok(iA >= 0 && iB > iA && iC > iB, 'P21 the section has its steps A, B and C in that order');
+  const stepA = iA >= 0 && iB > iA ? sec.slice(iA, iB) : '';
+  const stepB = iB >= 0 && iC > iB ? sec.slice(iB, iC) : '';
+  const stepC = iC >= 0 ? sec.slice(iC) : '';
+  for (const f of ['1-backend/racedir.web.js', '2-pages/rd/page-code.js', '2-pages/rd/rd-embed.html']) ok(stepA.includes('`' + f + '`'), 'P21 step A names ' + f);
+  ok(read('tools/make_pack.py').includes("'rd': ('wix/director/rd-embed.html', 'wix/director/director-page-code.js')"), 'P21 the pack builder puts those two page pieces under 2-pages/rd');
+  ok(stepA.includes('RaceOS pack ' + PACK), 'P21 step A says the sign-in card must then read "RaceOS pack ' + PACK + '"');
+  ok(/Proceed with publishing/.test(stepA) && /build\.log/.test(stepA), 'P21 step A says to proceed with that one publish and then read build.log');
+  ok(/put it back after pasting/.test(stepA), 'P21 step A tells you to put your own setup key back after pasting (pasting racedir.web.js replaces the line)');
+  for (const n of ['exposoft', 'training', 'finance', 'results', 'print', 'comms', 'waivers', 'reports', 'privacy', 'runner']) ok(stepB.includes('`' + n + '`'), 'P21 step B lists the backend file ' + n);
+  ok(/screenshot/.test(stepC) && /build\.log/.test(stepC), 'P21 step C asks for the screenshot of the sentence and of build.log');
+  const setup = read('docs/SETUP.md');
+  ok(setup.includes('`' + ALLGONE + seenOf(0, 'undefined') + '`'), 'P21 the setup guide quotes the all-empty sentence with what the page sees, word for word');
+  ok(/the one time it is right: the first publish of the three-file step A in UPGRADE\.md, Package 6f/.test(setup), 'P21 check 6 of the guide admits the one publish where "Proceed with publishing" is right, so it does not contradict step A');
 }
 { // P18: a backend method that throws still answers with its own message (the check is only for a method that is not there)
   const w = site();
@@ -251,6 +295,12 @@ const PAGECODE = 'This page\'s code is out of date. Paste the latest page-code.j
   eq(txt(s.d.querySelector('#toast')), BACKEND + ' (' + detail + ')', 'E1 the pop-up message carries the same words');
   ok(!!s.d.querySelector('#loginForm'), 'E1 and the login form stays, ready to try again');
   eq(s.errors, [], 'E1 no script error on the screen');
+}
+{ // E8: the sign-in screen shows the pack it belongs to
+  const s = open(dirHtml, () => null);
+  await sleep(50);
+  eq(txt(s.d.querySelector('#lgPack')), 'RaceOS pack ' + PACK, 'E8 the sign-in screen shows the pack it belongs to, the one the page code names');
+  eq(s.errors, [], 'E8 no script error on the sign-in screen');
 }
 {
   const s = await tryLogin('page_code_old|does not list login');
@@ -453,6 +503,9 @@ ok(DBS.length > 1500 && /\*\*Sandbox\*\*/.test(DBS) && /\*\*Live\*\*/.test(DBS) 
 }
 ok(/Ctrl\+End/.test(section) && /`\/\/ END` followed by the file's own name/.test(section), 'G5 the guide tells you to look for the end marker with Ctrl+End');
 ok(/Developer Tools > Logging Tools > Wix Logs/.test(section), 'G6 the guide says where Wix shows server errors');
+// ... and in the row that is about it (another row also names the same menus, so the line above alone would still pass after this one was lost)
+const serverRow = (section.match(/^\| "Something went wrong \(server_error\)"[^\n]*/m) || [''])[0];
+ok(/Developer Tools > Logging Tools > Wix Logs > Open\./.test(serverRow), 'G6 the row for "Something went wrong (server_error)" says where Wix shows server errors');
 ok(/volFrame/.test(section) && /Do not make the volunteer page by duplicating \/rd/.test(section), 'G7 the guide says not to duplicate /rd for the volunteer page, and the element ID to use');
 ok(/Save, then Publish|\*\*Save\*\*, then \*\*Publish\*\*/.test(section) && /\?rc=test-site/.test(section), 'G8 the guide says to save, publish and test at the real address, not ?rc=test-site');
 // the guide quotes the sentences the screen shows
@@ -474,14 +527,22 @@ ok(/## If a page shows an error/.test(GUIDE) && GUIDE.indexOf('## If a page show
 // ---------------------------------------------------------------- G14: Wix's own build report (Wix scans every code file when you publish)
 {
   const UPG = read('docs/UPGRADE.md');
-  const top = UPG.split(/^# Package 6 \(Privacy\)/m)[0];
   ok(/nearly every error has one of six causes/.test(section) && /most problems end at check 1, 2 or 6/.test(section), 'G14 the guide counts six causes and points at check 6');
   ok(/^6\. \*\*Wix's own build report has no error\.\*\*/m.test(section), 'G14 check 6 of the guide is the build report');
-  ok(/View build\.log/.test(section) && /Proceed with publishing/.test(section) && /Developer Tools/.test(section) && /Latest build/.test(section) && /`build\.log`/.test(section), 'G14 check 6 says where the report is (pop-up, then Developer Tools > Latest build > build.log)');
+  // each claim is tied to the place that makes it (check 6 itself, the section of one package), not to the whole file: a sentence that is only
+  // somewhere in the page would still be found after the one that matters was lost
+  const c6 = (section.match(/^6\. \*\*Wix's own build report has no error\.\*\*[^\n]*/m) || [''])[0];
+  ok(/choose \*\*View build\.log\*\* and do not choose "Proceed with publishing"/.test(c6) && /Developer Tools/.test(c6) && /Latest build/.test(c6) && /`build\.log`/.test(c6), 'G14 check 6 says where the report is (pop-up, then Developer Tools > Latest build > build.log)');
   ok(/left out, and every method in it then looks missing/.test(section), 'G14 check 6 says why a file with an error looks like an old file');
   ok(/Read the table below, then checks 1, 2, 4 and 6\./.test(section) && /Checks 5, 1, 4 and 6\./.test(section), 'G14 the table of sentences points at check 6 too');
   ok(/\*\*Publish\*\* the site\.[^\n]*View build\.log[^\n]*check 6/.test(GUIDE), 'G14 the first-time steps tell you about the pop-up when you publish');
-  ok(/View build\.log/.test(top) && /Latest build/.test(top) && /check 6/.test(top), 'G14 the upgrade page tells you about the pop-up and the report');
+  const secOf = (a, b) => UPG.slice(UPG.indexOf(a), UPG.indexOf(b));
+  const s6c = secOf('# Package 6c ', '# Package 6b ');
+  ok(/choose \*\*View build\.log\*\*, not "Proceed with publishing"/.test(s6c) && /Latest build/.test(s6c) && /check 6/.test(s6c), 'G14 the upgrade page for Package 6c tells you about the pop-up and the report');
+  for (const [a, b, n] of [['# Package 6e ', '# Package 6d ', '6e'], ['# Package 6d ', '# Package 6c ', '6d']]) {
+    const s = secOf(a, b);
+    ok(/View build\.log/.test(s) && /check 6/.test(s), 'G14 the upgrade page for Package ' + n + ' sends you to the build report (check 6)');
+  }
   // the line the guide says to replace is in racedir.web.js, word for word, once
   const oldLine = (section.match(/replace the line `(const eventsApi = \(\) => import\('wix-events\.v2'\);)`/) || [])[1] || '';
   const racedirSrc = read('wix/director/racedir.web.js');
