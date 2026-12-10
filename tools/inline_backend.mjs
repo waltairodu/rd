@@ -28,18 +28,19 @@ import { fileURLToPath } from 'node:url';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-function loadAcorn() {
+function loadDep(name) {
   const tries = [path.join(ROOT, 'tests', 'package.json'), '/opt/node-tools/'];
   for (const base of tries) {
     try {
-      return createRequire(base)('acorn');
+      return createRequire(base)(name);
     } catch (e) {
       /* try the next place */
     }
   }
-  throw new Error('acorn is not installed: run "npm i" in the tests folder');
+  throw new Error(name + ' is not installed: run "npm i" in the tests folder');
 }
-const acorn = loadAcorn();
+const acorn = loadDep('acorn');
+const eslintScope = loadDep('eslint-scope');
 
 const fail = (msg) => {
   throw new Error(msg);
